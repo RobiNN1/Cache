@@ -13,8 +13,8 @@ use RedisException;
 use RobiNN\Cache\CacheException;
 use RobiNN\Cache\CacheInterface;
 
-class RedisStorage implements CacheInterface {
-    private readonly Redis $redis;
+readonly class RedisStorage implements CacheInterface {
+    private Redis $redis;
 
     /**
      * @param array<string, mixed> $server
@@ -43,7 +43,7 @@ class RedisStorage implements CacheInterface {
                 $this->redis->auth($credentials);
             }
 
-            $this->redis->select($server['database'] ?? 0);
+            $this->redis->select((int) ($server['database'] ?? 0));
         } catch (RedisException $e) {
             $connection = $server['path'] ?? $server['host'].':'.$server['port'];
             throw new CacheException($e->getMessage().' ['.$connection.']', $e->getCode(), $e);
@@ -96,7 +96,7 @@ class RedisStorage implements CacheInterface {
 
     public function flush(): bool {
         try {
-            return $this->redis->flushAll();
+            return $this->redis->flushDB();
         } catch (RedisException) {
             return false;
         }

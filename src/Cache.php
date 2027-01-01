@@ -11,7 +11,7 @@ namespace RobiNN\Cache;
 use Closure;
 
 class Cache {
-    final public const string VERSION = '2.7.3';
+    final public const string VERSION = '2.8.0';
 
     private readonly CacheInterface $cache;
 

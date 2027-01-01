@@ -85,6 +85,28 @@ final class FileTest extends CacheTestCase {
     }
 
     /**
+     * @throws CacheException
+     */
+    public function testExpiration(): void {
+        $filecache = new FileStorage(['path' => $this->cache_path]);
+
+        $filecache->set('forever', 'data');
+        $this->assertSame(0, $filecache->ttl('forever'));
+        $this->assertSame(-1, $filecache->ttl('missing'));
+
+        foreach ([60, 120] as $age) {
+            $filecache->set('expired', 'data', 60);
+
+            $file = $this->cache_path.'/expired.cache';
+            file_put_contents($file, json_encode(['time' => time() - $age] + $filecache->getRaw('expired'), JSON_THROW_ON_ERROR));
+
+            $this->assertSame(-1, $filecache->ttl('expired'));
+            $this->assertFalse($filecache->exists('expired'));
+            $this->assertFileDoesNotExist($file);
+        }
+    }
+
+    /**
      * Recursively remove folder and all files/subdirectories.
      *
      * @param string $dir Path to the directory.

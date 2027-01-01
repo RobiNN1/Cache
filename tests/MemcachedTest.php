@@ -21,4 +21,13 @@ final class MemcachedTest extends CacheTestCase {
             'memcached' => ['host' => '127.0.0.1'],
         ]);
     }
+
+    public function testLongExpiration(): void {
+        $key = 'pu-test-long-expiration';
+
+        $this->assertTrue($this->cache->set($key, 'value', 60 * 60 * 24 * 31));
+        $this->assertSame('value', $this->cache->get($key));
+
+        $this->cache->delete($key);
+    }
 }

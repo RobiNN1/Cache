@@ -21,4 +21,24 @@ final class RedisTest extends CacheTestCase {
             'redis'   => ['host' => '127.0.0.1'],
         ]);
     }
+
+    /**
+     * @throws CacheException
+     */
+    public function testFlushOnlySelectedDatabase(): void {
+        $other = new Cache([
+            'storage' => 'redis',
+            'redis'   => ['host' => '127.0.0.1', 'database' => '1'],
+        ]);
+        $key = 'pu-test-flush-database';
+
+        $this->cache->set($key, 'default');
+        $other->set($key, 'other');
+
+        $this->assertTrue($this->cache->flush());
+        $this->assertFalse($this->cache->exists($key));
+        $this->assertSame('other', $other->get($key));
+
+        $other->delete($key);
+    }
 }

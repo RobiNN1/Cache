@@ -14,6 +14,11 @@ use RobiNN\Cache\CacheException;
 use RobiNN\Cache\CacheInterface;
 
 class MemcachedStorage implements CacheInterface {
+    /**
+     * Memcached treats a longer expiration as a Unix timestamp.
+     */
+    private const int MAX_RELATIVE_EXPIRATION = 60 * 60 * 24 * 30;
+
     private Memcache|Memcached $memcached;
 
     private bool $connection = true;
@@ -76,6 +81,10 @@ class MemcachedStorage implements CacheInterface {
     }
 
     public function set(string $key, mixed $data, int $seconds = 0): bool {
+        if ($seconds > self::MAX_RELATIVE_EXPIRATION) {
+            $seconds += time();
+        }
+
         if ($this->is_memcached) {
             return $this->memcached->set($key, serialize($data), $seconds);
         }

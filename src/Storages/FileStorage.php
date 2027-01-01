@@ -75,12 +75,12 @@ readonly class FileStorage implements CacheInterface {
     }
 
     /**
-     * Get the number of seconds until the key expires, 0 if it never expires or -1 if it does not exist.
+     * Get the number of seconds until the key expires, 0 if it never expires or -1 if it does not exist or has expired.
      */
     public function ttl(string $key): int {
         $data = $this->getRaw($key);
 
-        if (!isset($data['time'], $data['expire'])) {
+        if (!isset($data['time'], $data['expire']) || $this->isExpired($data)) {
             return -1;
         }
 
@@ -186,7 +186,7 @@ readonly class FileStorage implements CacheInterface {
     private function isExpired(array $data): bool {
         $expire = (int) ($data['expire'] ?? 0);
 
-        return $expire !== 0 && time() - (int) ($data['time'] ?? 0) > $expire;
+        return $expire !== 0 && time() - (int) ($data['time'] ?? 0) >= $expire;
     }
 
     private function getFileName(string $key): string {

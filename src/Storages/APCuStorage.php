@@ -22,7 +22,7 @@ class APCuStorage implements CacheInterface {
     }
 
     public function isConnected(): bool {
-        return true;
+        return apcu_enabled();
     }
 
     public function exists(string $key): bool {

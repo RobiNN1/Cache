@@ -17,20 +17,20 @@ jobs:
         ports:
           - 11211:11211
       redis:
-        image: redis:8.8
+        image: redis:latest
         ports:
           - 6379:6379
 
     strategy:
       fail-fast: true
       matrix:
-        php: [ '8.4', '8.5' ]
+        php: [ '8.5', '8.6' ]
         stability: [ prefer-stable ]
 
     name: PHP ${{ matrix.php }} tests
     steps:
       - name: Checkout code
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
 
       - name: Setup PHP
         uses: shivammathur/setup-php@v2

@@ -16,6 +16,10 @@ final class APCuTest extends CacheTestCase {
      * @throws CacheException
      */
     protected function setUp(): void {
+        if (!function_exists('apcu_enabled') || !apcu_enabled()) {
+            $this->markTestSkipped('APCu is not enabled, run the tests with "composer test" or set apc.enable_cli=1.');
+        }
+
         $this->cache = new Cache([
             'storage' => 'apcu',
         ]);
